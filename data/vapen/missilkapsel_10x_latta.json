@@ -1,0 +1,9 @@
+{
+  "namn": "Missilkapsel 10x lätta missiler",
+  "otymplighet": 12,
+  "kostnad": 16000,
+  "typ": "MISSIL",
+  "storlek": "LATT_MISSIL",
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 10
+}

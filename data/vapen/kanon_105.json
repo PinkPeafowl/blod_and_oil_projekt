@@ -1,0 +1,9 @@
+{
+  "namn": "105mm kanon",
+  "otymplighet": 14,
+  "kostnad": 475000,
+  "typ": "PATRON",
+  "storlek": "KALIBER_105",
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 10
+}

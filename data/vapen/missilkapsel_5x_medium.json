@@ -1,0 +1,9 @@
+{
+  "namn": "Missilkapsel 5x medium missiler",
+  "otymplighet": 9,
+  "kostnad": 32000,
+  "typ": "MISSIL",
+  "storlek": "MEDIUM_MISSIL",
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 5
+}

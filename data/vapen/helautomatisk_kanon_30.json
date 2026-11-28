@@ -1,0 +1,9 @@
+{
+  "namn": "Helautomatisk 30mm kanon",
+  "otymplighet": 11,
+  "kostnad": 90286,
+  "typ": "PATRON",
+  "storlek": "KALIBER_30",
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 75
+}

@@ -1,0 +1,9 @@
+{
+  "namn": "Tungt närstridsvapen",
+  "otymplighet": 18,
+  "kostnad": 450000,
+  "typ": "NARSTRID",
+  "storlek": null,
+  "tyngd": "TUNG",
+  "ammunitionsforvar_max": 0
+}

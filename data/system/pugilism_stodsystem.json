@@ -1,0 +1,8 @@
+{
+  "namn": "Pugilism stödsystem",
+  "otymplighet": 0,
+  "kostnad": 50000,
+  "tyngd": null,
+  "forutsattning": "MANIPULATOR",
+  "kostnadsmodell": "PLUS_MANIPULATOR"
+}

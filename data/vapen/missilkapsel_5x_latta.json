@@ -1,0 +1,9 @@
+{
+  "namn": "Missilkapsel 5x lätta missiler",
+  "otymplighet": 6,
+  "kostnad": 16000,
+  "typ": "MISSIL",
+  "storlek": "LATT_MISSIL",
+  "tyngd": "LETT",
+  "ammunitionsforvar_max": 5
+}

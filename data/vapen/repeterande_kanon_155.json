@@ -1,0 +1,9 @@
+{
+  "namn": "155 mm repeterande kanon",
+  "otymplighet": 25,
+  "kostnad": 695000,
+  "typ": "PATRON",
+  "storlek": "KALIBER_155",
+  "tyngd": "TUNG",
+  "ammunitionsforvar_max": 10
+}

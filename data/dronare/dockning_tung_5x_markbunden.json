@@ -1,0 +1,9 @@
+{
+  "namn": "5x markbundna dockningsstation",
+  "otymplighet": 0,
+  "kostnad": 85000,
+  "typ": "DRONARE",
+  "storlek": "MARKBUNDEN",
+  "balklege_tyngd": "TUNG_BALKLEGE",
+  "ammunitionsforvar_max": 5
+}

@@ -1,0 +1,9 @@
+{
+  "namn": "Helautomatisk 40mm kanon",
+  "otymplighet": 9,
+  "kostnad": 140000,
+  "typ": "PATRON",
+  "storlek": "KALIBER_40",
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 50
+}

@@ -1,0 +1,9 @@
+{
+  "namn": "Rökkastare",
+  "otymplighet": 3,
+  "kostnad": 3000,
+  "typ": "ROK",
+  "storlek": null,
+  "tyngd": "LETT",
+  "ammunitionsforvar_max": 5
+}

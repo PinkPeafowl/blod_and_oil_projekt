@@ -1,0 +1,10 @@
+{
+  "namn": "Laseravståndsmätare",
+  "otymplighet": 0,
+  "kostnad": 55000,
+  "tyngd": null,
+  "forutsattning": [
+    "VAPEN",
+    "DATAKARNA"
+  ]
+}

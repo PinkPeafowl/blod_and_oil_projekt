@@ -1,0 +1,9 @@
+{
+  "namn": "Lätt närstridsvapen",
+  "otymplighet": 8,
+  "kostnad": 40000,
+  "typ": "NARSTRID",
+  "storlek": null,
+  "tyngd": "LETT",
+  "ammunitionsforvar_max": 0
+}

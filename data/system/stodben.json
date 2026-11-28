@@ -1,0 +1,8 @@
+{
+  "namn": "Stödben",
+  "otymplighet": 0,
+  "kostnad": 75000,
+  "tyngd": null,
+  "forutsattning": "BEN",
+  "kostnadsmodell": "PER_BEN"
+}

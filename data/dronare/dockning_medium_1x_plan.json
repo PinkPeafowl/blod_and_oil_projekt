@@ -1,0 +1,9 @@
+{
+  "namn": "1x plan-drönare dockningsstation",
+  "otymplighet": 0,
+  "kostnad": 60000,
+  "typ": "DRONARE",
+  "storlek": "FLYGPLAN",
+  "balklege_tyngd": "MEDIUM_BALKLEGE",
+  "ammunitionsforvar_max": 1
+}

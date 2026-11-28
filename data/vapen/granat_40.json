@@ -1,0 +1,9 @@
+{
+  "namn": "40 mm granat",
+  "otymplighet": 3,
+  "kostnad": 3800,
+  "typ": "GRANAT",
+  "storlek": "GRANAT_40",
+  "tyngd": "LETT",
+  "ammunitionsforvar_max": 5
+}

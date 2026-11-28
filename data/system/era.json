@@ -1,0 +1,8 @@
+{
+  "namn": "ERA (Explosiv reaktiv pansar)",
+  "otymplighet": 0,
+  "kostnad": 8500,
+  "tyngd": null,
+  "forutsattning": "PANSAR_SEGMENT",
+  "kostnadsmodell": "PER_SEGMENT"
+}

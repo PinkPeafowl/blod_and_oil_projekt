@@ -1,0 +1,7 @@
+{
+  "namn": "Volatil bränslekärna",
+  "otymplighet": 0,
+  "kostnad": 130000,
+  "tyngd": null,
+  "forutsattning": "BRANSLETANK"
+}

@@ -1,0 +1,9 @@
+{
+  "namn": "Lätt eldkastare",
+  "otymplighet": 5,
+  "kostnad": 16000,
+  "typ": "BRANSLE",
+  "storlek": null,
+  "tyngd": "LETT",
+  "ammunitionsforvar_max": 0
+}

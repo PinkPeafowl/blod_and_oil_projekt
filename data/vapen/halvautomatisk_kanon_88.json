@@ -1,0 +1,9 @@
+{
+  "namn": "Halvautomatisk 88 mm kanon",
+  "otymplighet": 12,
+  "kostnad": 320000,
+  "typ": "PATRON",
+  "storlek": "KALIBER_88",
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 25
+}

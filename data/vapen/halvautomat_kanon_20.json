@@ -1,0 +1,9 @@
+{
+  "namn": "Halvautomat 20mm kanon",
+  "otymplighet": 5,
+  "kostnad": 28000,
+  "typ": "PATRON",
+  "storlek": "KALIBER_20",
+  "tyngd": "LETT",
+  "ammunitionsforvar_max": 30
+}

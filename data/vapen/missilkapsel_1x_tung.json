@@ -1,0 +1,9 @@
+{
+  "namn": "Missilkapsel 1x tunga missiler",
+  "otymplighet": 28,
+  "kostnad": 18000,
+  "typ": "MISSIL",
+  "storlek": "TUNG_MISSIL",
+  "tyngd": "TUNG",
+  "ammunitionsforvar_max": 1
+}

@@ -1,0 +1,9 @@
+{
+  "namn": "Tung eldkastare",
+  "otymplighet": 12,
+  "kostnad": 95000,
+  "typ": "BRANSLE",
+  "storlek": null,
+  "tyngd": "MEDIUM_BALKLEGE",
+  "ammunitionsforvar_max": 0
+}

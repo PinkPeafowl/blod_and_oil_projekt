@@ -1,0 +1,9 @@
+{
+  "namn": "Medium laser",
+  "otymplighet": 6,
+  "kostnad": 300000,
+  "typ": "LASER",
+  "storlek": null,
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 0
+}

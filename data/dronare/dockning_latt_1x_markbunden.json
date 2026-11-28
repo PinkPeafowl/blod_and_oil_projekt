@@ -1,0 +1,9 @@
+{
+  "namn": "1x markbunden dockningsstation",
+  "otymplighet": 0,
+  "kostnad": 25000,
+  "typ": "DRONARE",
+  "storlek": "MARKBUNDEN",
+  "balklege_tyngd": "LETT_BALKLEGE",
+  "ammunitionsforvar_max": 1
+}

@@ -1,0 +1,9 @@
+{
+  "namn": "1x quadkopter dockningsstation",
+  "otymplighet": 0,
+  "kostnad": 10000,
+  "typ": "DRONARE",
+  "storlek": "QUADKOPTER",
+  "balklege_tyngd": "LETT_BALKLEGE",
+  "ammunitionsforvar_max": 1
+}

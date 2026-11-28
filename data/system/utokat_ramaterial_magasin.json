@@ -1,0 +1,7 @@
+{
+  "namn": "Utökat råmaterial magasin",
+  "otymplighet": 0,
+  "kostnad": 50000,
+  "tyngd": "LETT",
+  "forutsattning": "REPARATIONS_ENHET"
+}

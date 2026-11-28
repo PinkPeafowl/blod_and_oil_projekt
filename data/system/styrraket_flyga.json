@@ -1,0 +1,8 @@
+{
+  "namn": "Styrraket (Flyga)",
+  "otymplighet": 0,
+  "kostnad": 50000,
+  "tyngd": "MEDIUM",
+  "forutsattning": "FRITT_BALKLEGE",
+  "kostnadsmodell": "GANGER_STO"
+}

@@ -1,0 +1,9 @@
+{
+  "namn": "Lätt laser",
+  "otymplighet": 3,
+  "kostnad": 90000,
+  "typ": "LASER",
+  "storlek": null,
+  "tyngd": "LETT",
+  "ammunitionsforvar_max": 0
+}

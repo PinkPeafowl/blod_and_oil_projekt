@@ -1,0 +1,9 @@
+{
+  "namn": "120 mm repeterande kanon",
+  "otymplighet": 16,
+  "kostnad": 610000,
+  "typ": "PATRON",
+  "storlek": "KALIBER_125",
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 10
+}

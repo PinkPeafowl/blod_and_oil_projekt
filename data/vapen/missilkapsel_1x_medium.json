@@ -1,0 +1,9 @@
+{
+  "namn": "Missilkapsel 1x medium",
+  "otymplighet": 4,
+  "kostnad": 8000,
+  "typ": "MISSIL",
+  "storlek": "MEDIUM_MISSIL",
+  "tyngd": "LETT",
+  "ammunitionsforvar_max": 1
+}

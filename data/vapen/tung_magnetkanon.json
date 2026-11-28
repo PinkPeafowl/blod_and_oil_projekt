@@ -1,0 +1,9 @@
+{
+  "namn": "Tung magnetkanon",
+  "otymplighet": 30,
+  "kostnad": 720000,
+  "typ": "PATRON",
+  "storlek": "KALIBER_MGNT",
+  "tyngd": "TUNG",
+  "ammunitionsforvar_max": 5
+}

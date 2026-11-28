@@ -1,0 +1,8 @@
+{
+  "namn": "Styrraket (Hovra)",
+  "otymplighet": 0,
+  "kostnad": 20000,
+  "tyngd": "MEDIUM",
+  "forutsattning": "FRITT_BALKLEGE",
+  "kostnadsmodell": "GANGER_STO"
+}

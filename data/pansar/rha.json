@@ -1,0 +1,23 @@
+{
+    "10":   {"namn": "rha 10 mm",    "rvk": 4,	"rve": 2,  "kostnad": 8000,       "otymplighet": 0},
+    "20":   {"namn": "rha 20 mm",    "rvk": 7,	"rve": 3,  "kostnad": 20000,      "otymplighet": 1},
+    "40":   {"namn": "rha 40 mm",    "rvk": 9,	"rve": 4,  "kostnad": 49000,      "otymplighet": 5},
+    "60":   {"namn": "rha 60 mm",    "rvk": 11,	"rve": 5,  "kostnad": 84000,      "otymplighet": 10},
+    "80":   {"namn": "rha 80 mm",    "rvk": 13,	"rve": 6,  "kostnad": 120000,     "otymplighet": 16},
+    "100" : {"namn": "rha 100 mm",   "rvk": 15,	"rve": 7,  "kostnad": 162000,     "otymplighet": 22},
+    "120" : {"namn": "rha 120 mm",   "rvk": 17,	"rve": 8,  "kostnad": 207000,     "otymplighet": 28},
+    "150" : {"namn": "rha 150 mm",   "rvk": 20,	"rve": 10, "kostnad": 278000,     "otymplighet": 39},
+    "200" : {"namn": "rha 200 mm",   "rvk": 25,	"rve": 12, "kostnad": 404000,     "otymplighet": 57},
+    "250" : {"namn": "rha 250 mm",   "rvk": 30,	"rve": 15, "kostnad": 540000,     "otymplighet": 77},
+    "300" : {"namn": "rha 300 mm",   "rvk": 35,	"rve": 17, "kostnad": 690000,     "otymplighet": 99},
+    "350" : {"namn": "rha 350 mm",   "rvk": 40,	"rve": 20, "kostnad": 840000,     "otymplighet": 121},
+    "400" : {"namn": "rha 400 mm",   "rvk": 45,	"rve": 22, "kostnad": 1000000,    "otymplighet": 144},
+    "450" : {"namn": "rha 450 mm",   "rvk": 50,	"rve": 25, "kostnad": 1170000,    "otymplighet": 168},
+    "500" : {"namn": "rha 500 mm",   "rvk": 55,	"rve": 27, "kostnad": 1340000,    "otymplighet": 193},
+    "550" : {"namn": "rha 550 mm",   "rvk": 60,	"rve": 30, "kostnad": 1520000,    "otymplighet": 219},
+    "600" : {"namn": "rha 600 mm",   "rvk": 65,	"rve": 32, "kostnad": 1710000,    "otymplighet": 245},
+    "650" : {"namn": "rha 650 mm",   "rvk": 70,	"rve": 35, "kostnad": 1900000,    "otymplighet": 272},
+    "700" : {"namn": "rha 700 mm",   "rvk": 75,	"rve": 37, "kostnad": 2090000,    "otymplighet": 300},
+    "750" : {"namn": "rha 750 mm",   "rvk": 80,	"rve": 40, "kostnad": 2280000,    "otymplighet": 328},
+    "800" : {"namn": "rha 800 mm",   "rvk": 85,	"rve": 42, "kostnad": 2500000,    "otymplighet": 357}
+}

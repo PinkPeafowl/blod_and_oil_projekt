@@ -1,0 +1,9 @@
+{
+  "namn": "30 mm kulspruta",
+  "otymplighet": 25,
+  "kostnad": 480000,
+  "typ": "BALTE",
+  "storlek": "KALIBER_30",
+  "tyngd": "TUNG",
+  "ammunitionsforvar_max": 300
+}

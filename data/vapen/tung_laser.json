@@ -1,0 +1,9 @@
+{
+  "namn": "Tung laser",
+  "otymplighet": 12,
+  "kostnad": 600000,
+  "typ": "LASER",
+  "storlek": null,
+  "tyngd": "TUNG",
+  "ammunitionsforvar_max": 0
+}

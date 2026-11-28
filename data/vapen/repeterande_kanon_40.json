@@ -1,0 +1,9 @@
+{
+  "namn": "40 mm repeterande kanon",
+  "otymplighet": 7,
+  "kostnad": 68000,
+  "typ": "PATRON",
+  "storlek": "KALIBER_40",
+  "tyngd": "LETT",
+  "ammunitionsforvar_max": 10
+}

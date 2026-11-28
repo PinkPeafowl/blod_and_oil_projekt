@@ -1,0 +1,9 @@
+{
+  "namn": "Medium närstridsvapen",
+  "otymplighet": 10,
+  "kostnad": 200000,
+  "typ": "NARSTRID",
+  "storlek": null,
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 0
+}

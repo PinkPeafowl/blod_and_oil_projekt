@@ -1,0 +1,9 @@
+{
+  "namn": "Halvautomatisk 120 mm kanon",
+  "otymplighet": 19,
+  "kostnad": 500000,
+  "typ": "PATRON",
+  "storlek": "KALIBER_125",
+  "tyngd": "TUNG",
+  "ammunitionsforvar_max": 30
+}

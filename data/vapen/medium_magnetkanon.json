@@ -1,0 +1,9 @@
+{
+  "namn": "Medium magnetkanon",
+  "otymplighet": 18,
+  "kostnad": 500000,
+  "typ": "PATRON",
+  "storlek": "KALIBER_MGNT",
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 5
+}

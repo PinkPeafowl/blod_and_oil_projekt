@@ -1,0 +1,9 @@
+{
+  "namn": "120 mm granat",
+  "otymplighet": 10,
+  "kostnad": 370000,
+  "typ": "GRANAT",
+  "storlek": "GRANAT_120",
+  "tyngd": "MEDIUM",
+  "ammunitionsforvar_max": 5
+}
