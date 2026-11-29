@@ -157,6 +157,7 @@ class Mech:
         self.set_kern_egenskaper(1)
 
         self.legetim_mech = True
+        self.kalibrerad = True
         self.uppdatera_fran_karna()
 
         self.calc_helsa()
@@ -168,11 +169,11 @@ class Mech:
         self.enhetslista = EnhetsLista()
 
     def uppdatera_fran_karna(self):
-        self.fys = self.karna.varde("fys") * self.ben_modifikation[0]
-        self.mot = self.karna.varde("mot") * self.ben_modifikation[1]
-        self.sty = self.karna.varde("sty") * self.ben_modifikation[2]
-        self.sto = self.karna.varde("sto") 
-        self.legetim_mech = self.karna.ar_kalibrerad()
+        self.fys = int(self.karna.varde("fys") * self.ben_modifikation[0])
+        self.mot = int(self.karna.varde("mot") * self.ben_modifikation[1])
+        self.sty = int(self.karna.varde("sty") * self.ben_modifikation[2])
+        self.sto = int(self.karna.varde("sto") )
+        self.karna.ar_kalibrerad()
         self.calc_helsa()
         self.calc_talighetstroskel()
         self.calc_forflyttning()
@@ -188,6 +189,7 @@ class Mech:
 
     def kalibrera_kern_egenskap(self, grundegenskap: str, justering: int):
         self.karna.justera(grundegenskap, justering)
+        self.karna.ar_kalibrerad()
         self.uppdatera_fran_karna()
 
 
@@ -251,7 +253,7 @@ class Mech:
         vapen_balk.set_foremal(vapen)
         vapen_balk.set_segment_inkorporering(SegmentInkorporering.EXTERN)
         vapen_balk.klassificering = SegmentKlass.VAPEN_BALKLEGE
-        vapen_balk.set_roterbar(segment_adress.omrade)
+        vapen_balk.add_roterbar(segment_adress.omrade)
 
         if vapen.tyngd != BalklegeTyngd.LETT:
             vapen_balk_enhet : Enhet = self.enhetslista.get_enhet(segment_adress)
@@ -313,7 +315,7 @@ class Mech:
             system_balk.set_namn(system.namn)
             system_balk.add_system(system)
             system_balk.klassificering = SegmentKlass.SYSTEM_BALKLEGE
-            system_balk.set_roterbar(segment_adress.omrade)
+            system_balk.add_roterbar(segment_adress.omrade)
 
     def koppla_bort_system_fran_segment(self, system_index, segment_adress):
         segment : Segment = self.enhetslista.get_segment(segment_adress)
@@ -464,7 +466,8 @@ class Mech:
         ledservo = Segment("ledservo", SegmentKlass.LEDSERVO, balklege_tyngd)
         ledservo.add_roterbar([segment_adress.omrade, roterbart_omrade])
         self.enhetslista.legg_till_segment(ledservo, segment_adress)
-        self.enhetslista.get_enhet(segment_adress).set_roterbar([segment_adress.omrade, roterbart_omrade])
+        self.enhetslista.get_enhet(segment_adress).add_roterbar(segment_adress.omrade)
+        self.enhetslista.get_enhet(segment_adress).add_roterbar(roterbart_omrade)
         
 
     def legg_till_ben(self, bentyp):
@@ -565,13 +568,11 @@ class Enhet:
         self.tyngd = tyngd
 
         # klassifikationer
-        self.roterbar = []
-
-    def set_roterbar(self, roterbar):
-        self.roterbar = [roterbar]
+        self.roterbar = set()
 
     def add_roterbar(self, roterbar):
-        self.roterbar.extend(roterbar)# if len(roterbar) > 1 else self.roterbar.append(roterbar)
+        self.roterbar.add(roterbar)
+
 
     def get_segment(self, index):
         return self.segment[index]
@@ -616,7 +617,7 @@ class Segment:
 
         # klassifikationer
         self.segmen_inkorporering = SegmentInkorporering.INTERN
-        self.roterbar = []
+        self.roterbar = set()
 
 
     def set_foremal(self, foremal):
@@ -632,11 +633,13 @@ class Segment:
     def set_segment_inkorporering(self, segment_inkorporering):
         self.segmen_inkorporering = segment_inkorporering
 
-    def set_roterbar(self, roterbar):
-        self.roterbar = [roterbar]
-    
     def add_roterbar(self, roterbar):
-        self.roterbar.extend(roterbar) if len(roterbar) > 1 else self.roterbar.append(roterbar)
+        if roterbar in self.roterbar:
+            self.roterbar.remove(roterbar)
+            return False
+        else:
+            self.roterbar.add(roterbar)
+            return True
 
     def add_system(self, system):
         self.system.append(system)

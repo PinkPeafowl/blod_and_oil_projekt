@@ -25,6 +25,7 @@ class Chassikarna:
     def __init__(self, x: int = 1):
         self.set_x(x)
         self.justeringar = dict.fromkeys(GRUNDEGENSKAPER, 0)
+        self.justeringar_kostnad = dict.fromkeys(GRUNDEGENSKAPER, 0)
 
     def set_x(self, x: int):
         if not isinstance(x, int) or x < 1:
@@ -43,6 +44,7 @@ class Chassikarna:
                 f"Justering {justering} finns inte i tabellen. "
                 f"Använd steg om 10 mellan {MIN_JUSTERING} och {MAX_JUSTERING}."
             )
+        self.justeringar_kostnad[grundegenskap] = KALIBRERING_TOTALKOSTNAD[justering]
         self.justeringar[grundegenskap] = justering
 
     def grundvarde(self) -> int:
@@ -54,8 +56,9 @@ class Chassikarna:
     def justeringssumma(self) -> int:
         return sum(self.justeringar.values())
 
+    def justeringskostnad(self) -> int:
+        return sum(KALIBRERING_TOTALKOSTNAD[j] for j in self.justeringar.values())
+        
     def ar_kalibrerad(self) -> bool:
-        return -KALIBRERING_GRANS <= self.justeringssumma() <= KALIBRERING_GRANS
-
-    def kostnad(self):
-        return self.x * KARNA_KOSTNAD_PER_X
+        self.kalibreringssumma = self.justeringskostnad()
+        self.kalibrerad = -KALIBRERING_GRANS <= self.justeringskostnad() <= KALIBRERING_GRANS

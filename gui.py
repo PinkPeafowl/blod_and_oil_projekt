@@ -1,10 +1,10 @@
-
 import tkinter as tk
 import customtkinter as ctk
  
 from enum import Enum
  
 from mech import Omrade, Belastad, Enhet, Segment, SegmentAdress, BalklegeTyngd, BenTyper, SegmentKlass, SegmentInkorporering
+from chassikerna import KALIBRERING_TOTALKOSTNAD, MIN_JUSTERING, MAX_JUSTERING, KALIBRERING_GRANS
 from garage import ForvarTyp, BALKLEGE_KOSTNAD, LEDSERVO_KOSTNAD, MANIPULATOR_KOSTNAD
 from foremal_fabrik import VAPEN_MALLAR, SYSTEM_MALLAR, PANSAR_MALLAR
 from CTkTable import CTkTable
@@ -232,7 +232,7 @@ SUBEGENSKAPER = (
 )
  
 SUB_RUBRIKER = [rubrik for rubrik, _ in SUBEGENSKAPER]
-OVRIGT_RUBRIKER = ["Kostnad", "Chassi-kärnvärde", "Kalibrerad"]
+OVRIGT_RUBRIKER = ["Kostnad", "Chassi-kärnvärde", "Kalibrerad", "Kalibreringsumma", "Legitim"]
 BARFORMAGA_RUBRIKER = [
     "i inventarium",
     "belastning",
@@ -278,14 +278,21 @@ def mechblad_data(mech):
         kostnad = formatera_pengar(kostnad)
  
     karna = getattr(mech, "karna", None)
+
+    if isinstance(karna.kalibrerad, bool):
+        _kalibrerad = "Ja" if karna.kalibrerad else "Nej"
+
     legitim = hamta_varde(mech, "legetim_mech")
     if isinstance(legitim, bool):
         legitim = "Ja" if legitim else "Nej"
+    
  
     ovrigt = [
         ("Kostnad", kostnad),
         ("Chassi-kärnvärde", SAKNAS if karna is None else karna.x),
-        ("Kalibrerad", legitim),
+        ("Kalibrerad", SAKNAS if karna.kalibrerad is None else _kalibrerad),
+        ("Kalibreringsumma", SAKNAS if karna.kalibreringssumma is None else f"|{karna.kalibreringssumma}| <= {KALIBRERING_GRANS}"),
+        ("Legitim", SAKNAS if legitim is None else legitim),
     ]
  
     inventarium = mech.inventarium
@@ -597,8 +604,14 @@ class ForvarVy(ctk.CTkFrame):
 class MechbladVy(ctk.CTkFrame):
     """Mechens egenskaper i en vertikalt scrollbar yta."""
  
-    def __init__(self, master):
+    def __init__(self, master, kernverde_callback, justera_callback):
         super().__init__(master, corner_radius=0)
+ 
+        self._kernverde_callback = kernverde_callback
+        self._justera_callback = justera_callback
+        self._justeringar = {}
+        self._minskningsknappar = {}
+        self._okningsknappar = {}
  
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
@@ -635,7 +648,6 @@ class MechbladVy(ctk.CTkFrame):
             padx=12,
             pady=(12, 4),
         )
- 
         self._skapa_grundegenskaper(row=1)
         self._skapa_radruta("Subegenskaper", SUB_RUBRIKER, row=2)
         self._skapa_radruta("Övrigt", OVRIGT_RUBRIKER, row=3)
@@ -649,7 +661,7 @@ class MechbladVy(ctk.CTkFrame):
             FA_RUBRIKER,
             row=5,
         )
- 
+
     def _skapa_grundegenskaper(self, row):
         ram, innehall = skapa_sektionsram(
             self.innehall,
@@ -663,25 +675,87 @@ class MechbladVy(ctk.CTkFrame):
             padx=8,
             pady=(8, 5),
         )
- 
-        for kolumn, (rubrik, _) in enumerate(GRUNDEGENSKAPER):
+        kernvarde = ctk.CTkLabel(
+                innehall,
+                text="kärnvärde",
+                font=self._fet,
+            ).grid(row=1, column=0, padx=8, pady=(2, 4))
+        
+        plus_kernverde = ctk.CTkButton(
+                innehall,
+                text="+",
+                width=70,
+                height=28,
+                command=lambda s = 1: self._kernverde_callback(s),
+            ).grid(row=2, column=0, padx=8, pady=(2, 10))
+        
+        minus_kernverde = ctk.CTkButton(
+                innehall,
+                text="-",
+                width=70,
+                height=28,
+                command=lambda s = -1: self._kernverde_callback(s),
+            ).grid(row=2, column=1, padx=8, pady=(2, 10))
+
+        for kolumn, (rubrik, attribut) in enumerate(GRUNDEGENSKAPER):
             innehall.grid_columnconfigure(kolumn, weight=1, uniform="grund")
- 
+
             ctk.CTkLabel(
                 innehall,
                 text=rubrik,
                 font=self._fet,
-            ).grid(row=0, column=kolumn, padx=8, pady=(2, 4))
- 
+            ).grid(row=3, column=kolumn, padx=8, pady=(2, 4))
+            
+            plus = ctk.CTkButton(
+                innehall,
+                text="+10",
+                width=70,
+                height=28,
+                command=lambda a=attribut: self._andra_justering(a, 10),
+            )
+            plus.grid(row=4, column=kolumn, padx=8, pady=(2, 0))
+            self._okningsknappar[attribut] = plus
+
+
             var = tk.StringVar(value="")
             ctk.CTkLabel(
                 innehall,
                 textvariable=var,
                 font=self._stor,
-            ).grid(row=1, column=kolumn, padx=8, pady=(0, 3))
- 
+            ).grid(row=5, column=kolumn, padx=8, pady=(0, 2))
             self._var[rubrik] = var
- 
+
+            justeringsvar = tk.StringVar(value="Justering: 0")
+            ctk.CTkLabel(
+                innehall,
+                textvariable=justeringsvar,
+                font=ctk.CTkFont(size=12),
+            ).grid(row=6, column=kolumn, padx=8, pady=(0, 2))
+            self._justeringar[attribut] = justeringsvar
+
+
+            minus = ctk.CTkButton(
+                innehall,
+                text="−10",
+                width=70,
+                height=28,
+                command=lambda a=attribut: self._andra_justering(a, -10),
+            )
+            minus.grid(row=7, column=kolumn, padx=8, pady=(0, 2))
+            self._minskningsknappar[attribut] = minus
+            
+    def _andra_justering(self, grundegenskap, steg):
+        mech = getattr(self, "_mech", None)
+        if mech is None:
+            return
+
+        nuvarande = mech.karna.justeringar[grundegenskap]
+        ny = nuvarande + steg
+        if ny not in KALIBRERING_TOTALKOSTNAD:
+            return
+
+        self._justera_callback(grundegenskap, ny)
+
     def _skapa_radruta(self, titel, rubriker, row):
         ram, innehall = skapa_sektionsram(
             self.innehall,
@@ -696,10 +770,10 @@ class MechbladVy(ctk.CTkFrame):
             pady=5,
         )
         innehall.grid_columnconfigure(1, weight=1)
- 
+
         for rad, rubrik in enumerate(rubriker):
             var = tk.StringVar(value="")
- 
+
             ctk.CTkLabel(
                 innehall,
                 text=rubrik,
@@ -711,7 +785,7 @@ class MechbladVy(ctk.CTkFrame):
                 padx=(2, 24),
                 pady=3,
             )
- 
+
             ctk.CTkLabel(
                 innehall,
                 textvariable=var,
@@ -723,13 +797,14 @@ class MechbladVy(ctk.CTkFrame):
                 sticky="w",
                 pady=3,
             )
- 
+
             self._var[rubrik] = var
- 
+
     def uppdatera(self, mech):
         data = mechblad_data(mech)
+        self._mech = mech
         self._namn.set(data["namn"])
- 
+
         for lista in (
             data["grund"],
             data["sub"],
@@ -739,6 +814,18 @@ class MechbladVy(ctk.CTkFrame):
         ):
             for rubrik, varde in lista:
                 self._var[rubrik].set(str(varde))
+
+        for attribut, justeringsvar in self._justeringar.items():
+            justering = mech.karna.justeringar[attribut]
+            justering_kostnad = mech.karna.justeringar_kostnad[attribut]
+            justeringsvar.set(f"Justering: {justering_kostnad:+d}")
+
+            self._minskningsknappar[attribut].configure(
+                state="normal" if justering > MIN_JUSTERING else "disabled"
+            )
+            self._okningsknappar[attribut].configure(
+                state="normal" if justering < MAX_JUSTERING else "disabled"
+            )
  
  
 # ---------------------------------------------------------------------------
@@ -1069,7 +1156,7 @@ def segment_info(segment):
         segment, "segmen_inkorporering", getattr(segment, "segment_inkorporering", None)
     )
     system = getattr(segment, "system", None) or []
-    roterbar = getattr(segment, "roterbar", None) or []
+    roterbar = getattr(segment, "roterbar", None) or set()
     ammo_dict = getattr(foremal, "ammo_dict", None) or {}
  
     return {
@@ -1207,7 +1294,7 @@ class SegmentInfoVy(ctk.CTkFrame):
             var = tk.BooleanVar(value=False)
             ruta = ctk.CTkCheckBox(
                 val, text=OMRADE_NAMN[omrade], variable=var, width=90,
-                command=self._andra_roterbar)
+                command=lambda o=omrade : self._andra_roterbar(o))
             ruta.grid(row=0, column=3 + kolumn, padx=(0, 6))
             self._rot_var[omrade] = var
             self._rot_rutor.append(ruta)
@@ -1270,9 +1357,8 @@ class SegmentInfoVy(ctk.CTkFrame):
     def _valj_inkorporering(self, text):
         self._atgarder["inkorporering"](self._adress, dict(INKORPORERINGAR)[text])
  
-    def _andra_roterbar(self):
-        valda = [omrade for omrade, var in self._rot_var.items() if var.get()]
-        self._atgarder["roterbar"](self._adress, valda)
+    def _andra_roterbar(self, vald):
+        self._atgarder["roterbar"](self._adress, vald)
  
  
 # ---------------------------------------------------------------------------
@@ -1307,8 +1393,8 @@ class GarageVy(ctk.CTkFrame):
  
         self.mech_vy = KroppsdelsVy(self.flikar.tab("Kroppsdelar"), self.klicka_segment)
         self.mech_vy.pack(fill="both", expand=True, padx=4, pady=4)
- 
-        self.mechblad_vy = MechbladVy(self.flikar.tab("Mechblad"))
+
+        self.mechblad_vy = MechbladVy(self.flikar.tab("Mechblad"), self.kernverde, self.justera)
         self.mechblad_vy.pack(fill="both", expand=True, padx=4, pady=4)
  
         self.butik_vy = ButikVy(self.flikar.tab("Butik"), self.kop)
@@ -1417,6 +1503,7 @@ class GarageVy(ctk.CTkFrame):
             lambda adress: self.garage.koppla_foremal(foremal_typ, foremal_index, adress),
             valt_foremal=(foremal_typ, foremal_index),
         )
+            
  
     def salj_foremal(self):
         """Säljer föremålet som är valt i förvaret."""
@@ -1551,6 +1638,8 @@ class GarageVy(ctk.CTkFrame):
         except Exception as fel:
             self._status.configure(text=f"Fyll på ammunition: {fel}")
             return
+       
+
         self.uppdatera()
  
     def satt_roterbar(self, adress, omraden):
@@ -1562,9 +1651,16 @@ class GarageVy(ctk.CTkFrame):
         """inkorporering = 'INTERN', 'DELVIS_EXTERN' eller 'EXTERN'."""
         self.garage.set_inkorporering(inkorporering, adress)
         self.uppdatera()
-        #self._ej_kopplat(f"Inkorporering {inkorporering}", adress)
- 
- 
+
+    def kernverde(self, ny):
+        self.garage.justera_kern_grundegenskaper(ny)
+        self.uppdatera()
+
+    def justera(self, grundegenskap, ny):
+        """Justera grundegenskapen på mechbladet. Anropas från MechbladVy."""
+        self.garage.aktiv_mech.kalibrera_kern_egenskap(grundegenskap, ny)
+        self.uppdatera()
+
 # ---------------------------------------------------------------------------
 # Start
 # ---------------------------------------------------------------------------
@@ -1579,10 +1675,3 @@ def starta_gui(garage):
     vy.pack(fill="both", expand=True)
  
     rot.mainloop()
- 
- 
-if __name__ == "__main__":
-    raise SystemExit(
-        "Importera starta_gui(garage) från programmets startfil "
-        "och skicka in ett Garage-objekt."
-    )

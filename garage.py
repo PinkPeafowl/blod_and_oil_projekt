@@ -4,6 +4,7 @@ from mech import *
 from foremal import *
 from foremal_fabrik import *
 from ammunition_fabrik import skapa_ammunition, tillgangliga_specialtyper
+from chassikerna import KALIBRERING_TOTALKOSTNAD
 
 KERN_VERDE = 700000
 
@@ -63,21 +64,38 @@ class Garage:
 
     def senk_pengar(self, pengar):
         self.pengar -= pengar
-    
-    def oka_kern_grundegenskaper(self, oka):
-        kern_varde = self.aktiv_mech.karna.x
-        kern_varde += oka
-        
-        self.aktiv_mech.set_kern_egenskaper(kern_varde)
-        self.senk_pengar(oka*KERN_VERDE)
-        
-    def senk_kern_grundegenskaper(self, senk):
-        kern_varde = self.aktiv_mech.karna.x
-        kern_varde -= senk
-        
-        self.aktiv_mech.set_kern_egenskaper(kern_varde)
-        self.oka_pengar(senk*KERN_VERDE)
 
+    def kalibrera_kern_egenskap(self, grundegenskap, ny_justering):
+        karna = self.aktiv_mech.karna
+        gammal_justering = karna.justeringar[grundegenskap]
+
+        if ny_justering not in KALIBRERING_TOTALKOSTNAD:
+            return -1
+
+        kostnadsskillnad = (
+            KALIBRERING_TOTALKOSTNAD[ny_justering]
+            - KALIBRERING_TOTALKOSTNAD[gammal_justering]
+        )
+
+        self.aktiv_mech.kalibrera_kern_egenskap(grundegenskap, ny_justering)
+
+        if kostnadsskillnad > 0:
+            self.senk_pengar(kostnadsskillnad * 1000)
+        elif kostnadsskillnad < 0:
+            self.oka_pengar(-kostnadsskillnad * 1000)
+
+        return kostnadsskillnad
+
+    def justera_kern_grundegenskaper(self, justera):
+        kern_varde = self.aktiv_mech.karna.x
+        kern_varde += justera
+        
+        self.aktiv_mech.set_kern_egenskaper(kern_varde)
+        if justera > 0:
+            self.senk_pengar(justera*KERN_VERDE)
+        else:
+            self.oka_pengar(-justera*KERN_VERDE)
+       
     def kop_system(self, system_id):
         system : System = skapa_system_fran_id(system_id)
         self.senk_pengar(system.kostnad)
@@ -222,11 +240,12 @@ class Garage:
     def legg_till_roterbar(self, roterbart_omrade, segment_adress):
         seg : Segment = self.aktiv_mech.enhetslista.get_segment(segment_adress)
         tyngd = seg.tyngd
-        print(tyngd)
         
         if tyngd != BalklegeTyngd.LETT:
             enh : Enhet = self.aktiv_mech.enhetslista.get_enhet(segment_adress)
             enh.add_roterbar(roterbart_omrade)
-
-        seg.add_roterbar(roterbart_omrade)
-        self.senk_pengar(ROTATIONS_KOSTNAD[tyngd])
+        
+        if seg.add_roterbar(roterbart_omrade):
+            self.senk_pengar(ROTATIONS_KOSTNAD[tyngd])
+        else:
+            self.oka_pengar(ROTATIONS_KOSTNAD[tyngd])
