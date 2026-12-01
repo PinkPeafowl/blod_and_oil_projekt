@@ -432,9 +432,7 @@ class Mech:
             return -1
 
         ammo_dict = ammo_forvar_segment.foremal.ammo_dict
-        associerat_vapen = ammo_forvar_segment.foremal.associerat_vapen
-        if (sum(ammo_dict.values())) + antal > associerat_vapen.ammunitionsforvar_max:
-            return -1
+        
         
         if ammo in ammo_dict:
             ammo_dict[ammo] += antal

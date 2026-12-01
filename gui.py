@@ -1297,10 +1297,26 @@ class SegmentInfoVy(ctk.CTkFrame):
         # Fyll på ammunition: en knapp per tillgänglig specialtyp (byggs i _visa_ammunition)
         self._ammorad = ctk.CTkFrame(self, fg_color="transparent")
         self._ammorad.grid(row=3, column=0, sticky="ew", padx=12, pady=(0, 4))
-        ctk.CTkLabel(self._ammorad, text="Fyll på ammunition (1 st):").grid(
+        ctk.CTkLabel(self._ammorad, text="Fyll på ammunition:").grid(
             row=0, column=0, padx=(0, 8))
         self._ammoknappar_ram = ctk.CTkFrame(self._ammorad, fg_color="transparent")
         self._ammoknappar_ram.grid(row=0, column=1, sticky="w")
+
+        self._ammo_antal_var = tk.IntVar(value=1)
+        self._ammo_antal_label = ctk.CTkLabel(self._ammorad, text=f"Antal: {int(self._ammo_antal_var.get())}")
+        self._ammo_antal_label.grid(
+            row=0, column=2, padx=(12, 6))
+        self._ammo_slider = ctk.CTkSlider(
+            self._ammorad,
+            from_= -10,
+            to=10,
+            number_of_steps=20,
+            variable=self._ammo_antal_var,
+            command=lambda x= self._ammo_antal_var.get(): self._ammo_antal_label.configure(text=f"Antal: {int(x)}"),
+            width=180,
+        )
+        self._ammo_slider.set(1)
+        self._ammo_slider.grid(row=0, column=3, padx=(0, 8), sticky="ew")
         self._ammoknappar = []
         self._ammo_nycklar = []
         self._ammorad.grid_remove()
@@ -1362,12 +1378,13 @@ class SegmentInfoVy(ctk.CTkFrame):
             for knapp in self._ammoknappar:
                 knapp.destroy()
             self._ammoknappar = []
+            
             for kolumn, (text, specialtyp, typ, storlek) in enumerate(alternativ):
                 knapp = ctk.CTkButton(
                     self._ammoknappar_ram, text=text,
                     command=lambda t=typ, s=specialtyp, z=storlek: self._fyll_ammunition(t, s, z),
                 )
-                knapp.grid(row=0, column=kolumn, padx=(0, 6))
+                knapp.grid(row=1, column=kolumn, padx=(0, 6))
                 self._ammoknappar.append(knapp)
             self._ammo_nycklar = nycklar
         if alternativ:
@@ -1376,7 +1393,8 @@ class SegmentInfoVy(ctk.CTkFrame):
             self._ammorad.grid_remove()
  
     def _fyll_ammunition(self, typ, specialtyp, storlek):
-        self._atgarder["fyll_ammunition"](self._adress, typ, specialtyp, storlek)
+        antal = int(self._ammo_antal_var.get())
+        self._atgarder["fyll_ammunition"](antal, typ, specialtyp, storlek, self._adress)
  
     def _kor(self, nyckel):
         self._atgarder[nyckel](self._adress)
@@ -1665,10 +1683,10 @@ class GarageVy(ctk.CTkFrame):
         self.garage.justera_era(adress)
         self.uppdatera()
 
-    def fyll_pa_ammunition(self, adress, typ, specialtyp, storlek):
+    def fyll_pa_ammunition(self, antal, typ, specialtyp, storlek, adress):
         """Fyller på 1 ammunition av vald specialtyp i segmentet."""
         try:
-            self.garage.fyll_pa_ammunition(1, typ, specialtyp, storlek, adress)
+            self.garage.fyll_pa_ammunition(antal, typ, specialtyp, storlek, adress)
         except Exception as fel:
             self._status.configure(text=f"Fyll på ammunition: {fel}")
             return

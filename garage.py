@@ -124,10 +124,17 @@ class Garage:
 
     def fyll_pa_ammunition(self, antal, typ, specialtyp, storlek, segment_adress):
         ammo_dict = self.aktiv_mech.enhetslista.get_segment(segment_adress).foremal.ammo_dict
+        associerat_vapen = self.aktiv_mech.enhetslista.get_segment(segment_adress).foremal.associerat_vapen
+        
+        if (sum(ammo_dict.values())) + antal > associerat_vapen.ammunitionsforvar_max or (sum(ammo_dict.values())) + antal < 0:
+            return -1
+        
         for ammo, _ in ammo_dict.items():
             if ammo.typ == typ and ammo.specialtyp == specialtyp and ammo.storlek == storlek:
                 ammo_dict[ammo] += antal
                 self.justera_pengar(ammo.kostnad * antal)
+                if ammo_dict[ammo] == 0:
+                    del ammo_dict[ammo]
                 return
         
         ammo = skapa_ammunition(typ, specialtyp, storlek)

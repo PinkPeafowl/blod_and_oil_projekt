@@ -47,10 +47,6 @@ if __name__ == "__main__":
 # Att ta bort ett segment måste ta bort alla system och alla vapen
 # Medium/tunga vapen kan inte tas bort direkt utan måste kopplas bort sedan tas bort manuellt då adressen förändras då man lägger till ammoförvar och autoloader
 
-# Att du ska kunna "sälja", allting
-   # Fixa så ammo läggs till med en viss "mängd" vald av spelaren, denna mängd KAN vara negativ vilket är hur man säljer ammo från ett ammuförvar
-
-
 # TODO:
 # I mån av tid:
 
