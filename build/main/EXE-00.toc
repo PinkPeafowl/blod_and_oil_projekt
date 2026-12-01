@@ -735,7 +735,7 @@
  [],
  False,
  False,
- 1796130666,
+ 1796132899,
  [('run',
    '/home/milye/Dokument/rollspel/blod_and_oil_projekt/.venv/lib/python3.14/site-packages/PyInstaller/bootloader/Linux-64bit-intel/run',
    'EXECUTABLE')],

@@ -7,7 +7,6 @@ from mech import Omrade, Belastad, Enhet, Segment, SegmentAdress, BalklegeTyngd,
 from chassikerna import KALIBRERING_TOTALKOSTNAD, MIN_JUSTERING, MAX_JUSTERING, KALIBRERING_GRANS
 from garage import ForvarTyp, BALKLEGE_KOSTNAD, LEDSERVO_KOSTNAD, MANIPULATOR_KOSTNAD
 from foremal_fabrik import VAPEN_MALLAR, SYSTEM_MALLAR, PANSAR_MALLAR
-from CTkTable import CTkTable
  
 # ---------------------------------------------------------------------------
 # Konfiguration
