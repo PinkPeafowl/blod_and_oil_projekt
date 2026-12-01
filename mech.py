@@ -441,8 +441,9 @@ class Mech:
 
 
     def set_sjelvstendigt_vapen(self, vapen : Vapen, segment_adress):
-        if vapen.tyngd != BalklegeTyngd.LETT: # or granater
-            return -1
+        # TODO: Tillåt endast lätta balklägen och granater
+        # if vapen.tyngd != BalklegeTyngd.LETT: # or granater
+        #     return -1
         segment = self.enhetslista.get_segment(segment_adress)
         segment.namn = f"{vapen.namn}, självständig"
         ammo_max = vapen.ammunitionsforvar_max//2

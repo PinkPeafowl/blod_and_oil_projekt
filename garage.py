@@ -235,8 +235,8 @@ class Garage:
             SegmentKlass.MANIPULATOR : MANIPULATOR_KOSTNAD,
             SegmentKlass.LEDSERVO : LEDSERVO_KOSTNAD
         }
-        self.justera_pengar(kostnad_matris[seg.klassificering][seg.tyngd])
-        print(segment_adress)
+        if seg.klassificering in kostnad_matris:
+            self.justera_pengar(kostnad_matris[seg.klassificering][seg.tyngd])
         self.aktiv_mech.ta_bort_enskillt_segment(segment_adress)
 
     def kop_balklege(self, balklege_tyngd, segment_adress):
