@@ -188,14 +188,21 @@ class Mech:
         self.calc_fa(self.inventarium.belastad)
         self.inventarium.uppdatera_berformaga(self.sty)
         self.ar_mech_legitim()
+        self.calc_verklig()
 
     def ar_mech_legitim(self):
         self.legetim_mech = self.karna.kalibrerad and self.inventarium.tillatet
+
 
     def set_kern_egenskaper(self, x: int):
         self.karna.set_x(x)
         self.uppdatera_fran_karna()
 
+
+    def calc_verklig(self):
+        self.lengd = f"{4E-2 * self.sto + 0.4} meter"
+        self.vikt = f"{0.4 * self.sto + 3.5} ton"
+        self.hastighet = f"{(100/3) * self.forflyttning} km/h"
 
     def kalibrera_kern_egenskap(self, grundegenskap: str, justering: int):
         self.karna.justera(grundegenskap, justering)
@@ -238,7 +245,7 @@ class Mech:
 
 
     def calc_forflyttning(self):
-        self.forflyttning = (2*self.mot + self.sto)//10
+        self.forflyttning = (2 + (2*self.mot + self.sto) // 200)
 
 
     def calc_koordination(self):

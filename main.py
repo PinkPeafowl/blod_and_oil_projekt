@@ -46,11 +46,10 @@ if __name__ == "__main__":
 # Koppla_bort är skummt, att koppla bort ett vapen måste ta bort alla dess system först
 # Att ta bort ett segment måste ta bort alla system och alla vapen
 # Medium/tunga vapen kan inte tas bort direkt utan måste kopplas bort sedan tas bort manuellt då adressen förändras då man lägger till ammoförvar och autoloader
+
 # Att du ska kunna "sälja", allting
-# Närstridsvapen fungerar inte
-# Lägg till så man ser vikt av varje föremål, vapen och system
-# Lägg till "verklig" statestik, höjd och vikt utifrån STO t.ex.
-# Fixa så ammo läggs till med en viss "mängd" vald av spelaren, denna mängd KAN vara negativ vilket är hur man säljer ammo från ett ammuförvar
+   # Fixa så ammo läggs till med en viss "mängd" vald av spelaren, denna mängd KAN vara negativ vilket är hur man säljer ammo från ett ammuförvar
+
 
 # TODO:
 # I mån av tid:

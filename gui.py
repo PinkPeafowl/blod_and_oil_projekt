@@ -106,7 +106,7 @@ def gruppera_foremal(foremal):
  
 def _rader_fran_mallar(mallar):
     return [
-        (foremal_id, mall["namn"], mall["otymplighet"], mall["kostnad"])
+        (foremal_id, mall["namn"], mall["otymplighet"], mall["kostnad"], mall["tyngd"])
         for foremal_id, mall in mallar.items()
     ]
  
@@ -118,7 +118,7 @@ def _pansar_rader(mallar):
     for pansartyp, tjocklekar in mallar.items():
         poster = tjocklekar.items() if isinstance(tjocklekar, dict) else enumerate(tjocklekar)
         for tjocklek, mall in poster:
-            rader.append(((pansartyp, tjocklek), mall["namn"], mall["otymplighet"], mall["kostnad"]))
+            rader.append(((pansartyp, tjocklek), mall["namn"], mall["otymplighet"], mall["kostnad"], None))
     return rader
  
  
@@ -233,6 +233,7 @@ SUBEGENSKAPER = (
  
 SUB_RUBRIKER = [rubrik for rubrik, _ in SUBEGENSKAPER]
 OVRIGT_RUBRIKER = ["Kostnad", "Chassi-kärnvärde", "Kalibrerad", "Kalibreringsumma", "Legitim"]
+VERKLIGHET_RUBRIKER = ["Längd", "Vikt", "Hastighet"]
 BARFORMAGA_RUBRIKER = [
     "i inventarium",
     "belastning",
@@ -286,7 +287,16 @@ def mechblad_data(mech):
     if isinstance(legitim, bool):
         legitim = "Ja" if legitim else "Nej"
     
- 
+    lengd = getattr(mech, "lengd", None)
+    vikt = getattr(mech, "vikt", None)
+    hastighet = getattr(mech, "hastighet", None)
+
+    verklighet = [
+        ("Längd", lengd),
+        ("Vikt", vikt),
+        ("Hastighet", hastighet),
+    ]
+
     ovrigt = [
         ("Kostnad", kostnad),
         ("Chassi-kärnvärde", SAKNAS if karna is None else karna.x),
@@ -324,6 +334,7 @@ def mechblad_data(mech):
         "grund": grund,
         "sub": sub,
         "ovrigt": ovrigt,
+        "verklighet": verklighet,
         "berformaga": barformaga,
         "fa": fysisk_anstrangning,
     }
@@ -655,15 +666,16 @@ class MechbladVy(ctk.CTkFrame):
         self._skapa_grundegenskaper(row=1)
         self._skapa_radruta("Subegenskaper", SUB_RUBRIKER, row=2)
         self._skapa_radruta("Övrigt", OVRIGT_RUBRIKER, row=3)
+        self._skapa_radruta("Verklighet", VERKLIGHET_RUBRIKER, row=4)
         self._skapa_radruta(
             "Bärförmåga",
             BARFORMAGA_RUBRIKER,
-            row=4,
+            row=5,
         )
         self._skapa_radruta(
             "Fysisk ansträngning",
             FA_RUBRIKER,
-            row=5,
+            row=6,
         )
 
     def _skapa_grundegenskaper(self, row):
@@ -813,6 +825,7 @@ class MechbladVy(ctk.CTkFrame):
             data["grund"],
             data["sub"],
             data["ovrigt"],
+            data["verklighet"],
             data["berformaga"],
             data["fa"],
         ):
@@ -889,7 +902,7 @@ class ButikVy(ctk.CTkFrame):
         lista = ctk.CTkScrollableFrame(self._innehall, corner_radius=6)
         lista.grid_columnconfigure(0, weight=1)
  
-        for kolumn, rubrik in enumerate(("Namn", "Otymplighet", "Pris")):
+        for kolumn, rubrik in enumerate(("Namn", "Otymplighet", "Pris", "Tyngd")):
             ctk.CTkLabel(
                 lista,
                 text=rubrik,
@@ -899,21 +912,24 @@ class ButikVy(ctk.CTkFrame):
             ).grid(row=0, column=kolumn, sticky="ew", padx=8, pady=(2, 6))
  
         knappar = []
-        for rad, (foremal_id, namn, otymplighet, kostnad) in enumerate(butik_rader(typ), start=1):
+        for rad, (foremal_id, namn, otymplighet, kostnad, tyngd) in enumerate(butik_rader(typ), start=1):
             ctk.CTkLabel(lista, text=namn, anchor="w").grid(
                 row=rad, column=0, sticky="ew", padx=8, pady=2)
             ctk.CTkLabel(lista, text=str(otymplighet), anchor="e", width=100).grid(
                 row=rad, column=1, sticky="e", padx=8, pady=2)
             ctk.CTkLabel(lista, text=formatera_pengar(kostnad), anchor="e", width=100,
                          font=self._fet).grid(row=rad, column=2, sticky="e", padx=8, pady=2)
- 
+            if tyngd != None:
+                ctk.CTkLabel(lista, text=tyngd, anchor="e", width=100, font=self._fet).grid(
+                    row=rad, column=3, sticky="e", padx=8, pady=2)
+                
             knapp = ctk.CTkButton(
                 lista,
                 text="Köp",
                 width=60,
                 command=lambda t=typ, i=foremal_id, k=kostnad: self._kop(t, i, k),
             )
-            knapp.grid(row=rad, column=3, padx=(8, 4), pady=2)
+            knapp.grid(row=rad, column=4, padx=(8, 4), pady=2)
             knappar.append((knapp, kostnad))
  
         self._kopknappar[typ] = knappar
@@ -942,7 +958,9 @@ class VerkstadVy(ctk.CTkFrame):
     }
  
     def __init__(self, master, valj_callback, ben_callback):
+
         # TODO horrible fucking code, jesus, fixa
+        
         super().__init__(master, corner_radius=0)
         self._valj_callback = valj_callback  # valj_callback(typ, tyngd, roterbart_omrade)
         self._ben_callback = ben_callback

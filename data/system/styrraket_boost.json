@@ -2,7 +2,7 @@
   "namn": "Styrraket (Boost)",
   "otymplighet": 0,
   "kostnad": 10000,
-  "tyngd": "MEDIUM",
+  "tyngd": "LETT",
   "forutsattning": "FRITT_BALKLEGE",
   "kostnadsmodell": "GANGER_STO"
 }
