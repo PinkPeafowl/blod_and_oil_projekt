@@ -12,13 +12,6 @@ if __name__ == "__main__":
     garage.velj_ben(BenTyper.TVABENT)
     mech.legg_till_kern_chassi()
 
-    garage.kop_balklege(BalklegeTyngd.MEDIUM, SegmentAdress(Omrade.FRAMSIDA, 0 ,3))
-
-    garage.kop_vapen('kanon_105')
-    garage.kop_system('tvaplansstabilisator')
-    garage.kop_system('laseravstandsmatare')
-
-
     starta_gui(garage)
 
 # TODO:
@@ -60,3 +53,4 @@ if __name__ == "__main__":
 # GUI, markera vald föremål när man kopplar föremål
 # GUI markera valt segment när man klickat på välj segment
 
+# Lägg till så "lägg till ammo" i GUI tar max/min av vapnets max/min ammo inte -10 / 10
