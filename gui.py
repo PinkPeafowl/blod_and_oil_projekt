@@ -458,9 +458,7 @@ class KroppsdelsVy(ctk.CTkFrame):
                     font=ctk.CTkFont(weight="bold"),
                     anchor="w"
                 ).pack(fill="x")
- 
-                table = CTkTable(master=enhetsram, row=1, column=3, values=[[f"Segment", f"RVK", f"RVE"]], corner_radius=0)
- 
+  
                 for segment_index, segment in enumerate(enhet.segment):
                     segmentrad = ctk.CTkFrame(
                         enhetsram,
