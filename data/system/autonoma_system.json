@@ -2,6 +2,6 @@
   "namn": "Autonoma system",
   "otymplighet": 0,
   "kostnad": 1500000,
-  "tyngd": null,
-  "forutsattning": "DATAKARNA"
+  "tyngd": "None",
+  "forutsattning": "DATA_KERNA"
 }

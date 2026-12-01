@@ -62,7 +62,7 @@ def skapa_ammunition(typ, specialtyp, storlek):
         raise ValueError(
             f"Ingen ammunition finns för {typ.name} / {specialtyp.name} / {storlek.name}"
         ) from None
-    return Ammunition(ammunitionsnamn(typ, specialtyp, storlek), 0, kostnad)
+    return Ammunition(ammunitionsnamn(typ, specialtyp, storlek), 0, kostnad, typ, specialtyp, storlek)
 
 
 def tillgangliga_specialtyper(typ, storlek):

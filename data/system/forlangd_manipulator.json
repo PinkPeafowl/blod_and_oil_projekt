@@ -2,7 +2,7 @@
   "namn": "Förlängd manipulator",
   "otymplighet": 0,
   "kostnad": 150000,
-  "tyngd": null,
+  "tyngd": "None",
   "forutsattning": "MANIPULATOR",
   "kostnadsmodell": "PLUS_MANIPULATOR"
 }

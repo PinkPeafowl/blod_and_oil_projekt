@@ -2,6 +2,6 @@
   "namn": "Lokal miljö-skan",
   "otymplighet": 0,
   "kostnad": 200000,
-  "tyngd": null,
+  "tyngd": "None",
   "forutsattning": "SENSORER"
 }

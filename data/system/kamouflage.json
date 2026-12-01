@@ -1,8 +1,0 @@
-{
-  "namn": "Kamouflage",
-  "otymplighet": 0,
-  "kostnad": 20000,
-  "tyngd": null,
-  "forutsattning": "PANSAR_ENHET",
-  "kostnadsmodell": "PER_ENHET"
-}

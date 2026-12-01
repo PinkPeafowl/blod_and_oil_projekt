@@ -2,6 +2,6 @@
   "namn": "Avgasröksystem",
   "otymplighet": 0,
   "kostnad": 12000,
-  "tyngd": null,
-  "forutsattning": "BRANSLETANK"
+  "tyngd": "None",
+  "forutsattning": "BRENSLESYSTEM"
 }

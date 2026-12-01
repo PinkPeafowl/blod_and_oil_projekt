@@ -2,6 +2,6 @@
   "namn": "EM-härdning",
   "otymplighet": 0,
   "kostnad": 120000,
-  "tyngd": null,
-  "forutsattning": "DATAKARNA"
+  "tyngd": "None",
+  "forutsattning": "DATA_KERNA"
 }

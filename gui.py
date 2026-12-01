@@ -465,10 +465,14 @@ class KroppsdelsVy(ctk.CTkFrame):
                         fg_color="transparent",
                         command=lambda o =omrade, e = enhet_index, s = segment_index : self._klicka_segment(SegmentAdress(o, e, s))
                     ).pack(side="left", fill="x", expand=True)
- 
+
+                    if segment.era:
+                        text = f"RVK: *{segment.rvk}   RVE: *{segment.rve}"
+                    else:
+                        text = f"RVK: {segment.rvk}   RVE: {segment.rve}"
                     ctk.CTkLabel(
                         segmentrad,
-                        text=f"RVK: {segment.rvk}   RVE: {segment.rve}",
+                        text=text,
                         text_color=("gray35", "gray75"),
                     ).pack(side="right", padx=(8, 2))
  
@@ -1110,14 +1114,16 @@ SEGMENT_FALT = (
     ("tyngd", "Tyngd", 2, 2, 1),
     ("inkorporering", "Inkorporering", 2, 3, 1),
     ("system", "System", 4, 0, 3),
-    ("roterbar", "Roterbar", 4, 3, 1),
-    ("ammunition", "Ammunition", 5, 0, 4)
+    ("roterbar", "Roterbar", 5, 3, 1),
+    ("ammunition", "Ammunition", 6, 0, 4)
 )
  
 # (nyckel, text). Nycklarna används som namn i segment_knappar och i GarageVy._segment_atgarder.
 SEGMENT_KNAPPAR = (
-    ("koppla_bort", "Koppla bort föremål"),
+    ("koppla_bort_foremal", "Koppla bort föremål"),
+    ("koppla_bort_system", "Koppla bort system"),
     ("ta_bort", "Ta bort segment"),
+    ("era", "ERA"),
     ("flytta_upp", "▲ Flytta upp"),
     ("flytta_ner", "▼ Flytta ner"),
 )
@@ -1163,7 +1169,7 @@ def segment_info(segment):
         "namn": getattr(segment, "namn", SAKNAS),
         "rvk": getattr(segment, "rvk", SAKNAS),
         "rve": getattr(segment, "rve", SAKNAS),
-        "era": "Ja" if getattr(segment, "era", None) else "Nej",
+        "era": getattr(segment, "era", SAKNAS),
         "foremal": SAKNAS if foremal is None else getattr(foremal, "namn", str(foremal)),
         "klassificering": enum_text(getattr(segment, "klassificering", None)),
         "tyngd": enum_text(getattr(segment, "tyngd", None)),
@@ -1202,12 +1208,15 @@ def segment_knappar(segment, segment_index, antal_segment):
     """Vilka knappar som är aktiva för ett segment. Reglerna är en tolkning av din lista,
     ändra dem här. Inaktiva knappar visas gråade så att layouten inte hoppar."""
     foremal = getattr(segment, "foremal", None)
+    system = getattr(segment, "system", [])
     klassificering = getattr(segment, "klassificering", None)
     ar_balklege = klassificering in (SegmentKlass.VAPEN_BALKLEGE, SegmentKlass.SYSTEM_BALKLEGE)
     ar_lett_balklege = ar_balklege and getattr(segment, "tyngd", None) == BalklegeTyngd.LETT
     return {
-        "koppla_bort": foremal is not None,
+        "koppla_bort_foremal": foremal is not None and klassificering != SegmentKlass.SYSTEM_BALKLEGE,
+        "koppla_bort_system": len(system) != 0,
         "ta_bort": True,
+        "era": True,
         "flytta_upp": segment_index > 0,
         "flytta_ner": segment_index < antal_segment - 1,
         "roterbar": _ar_ledservo(segment) or ar_lett_balklege,
@@ -1549,11 +1558,8 @@ class GarageVy(ctk.CTkFrame):
             self._status.configure(text=f"{beskrivning}: välj ett befintligt segment.")
             return
  
-        try:
-            resultat = utfor(segment_adress)
-        except Exception as fel:
-            self._status.configure(text=f"{beskrivning}: {fel}")
-            return
+        resultat = utfor(segment_adress)
+
         if resultat == -1:
             self._status.configure(text=f"{beskrivning}: det går inte att placera där.")
             return
@@ -1599,8 +1605,10 @@ class GarageVy(ctk.CTkFrame):
     def _segment_atgarder(self):
         return {
             "stang": self.stang_segmentinfo,
-            "koppla_bort": self.koppla_bort_foremal,
+            "koppla_bort_foremal": self.koppla_bort_foremal,
+            "koppla_bort_system" : self.koppla_bort_system,
             "ta_bort": self.ta_bort_segment,
+            "era" : lambda adress: self.justera_era(adress),
             "flytta_upp": lambda adress: self.flytta_segment(adress, -1),
             "flytta_ner": lambda adress: self.flytta_segment(adress, +1),
             "fyll_ammunition": self.fyll_pa_ammunition,
@@ -1618,9 +1626,13 @@ class GarageVy(ctk.CTkFrame):
         )
  
     def koppla_bort_foremal(self, adress):
-        self.garage.koppla_bort_fran_segment(0, adress)
+        self.garage.koppla_bort_vapen(adress)
         self.uppdatera()
  
+    def koppla_bort_system(self, adress):
+        self.garage.koppla_bort_system(0, adress)
+        self.uppdatera()
+
     def ta_bort_segment(self, adress):
         self.garage.ta_bort_segment(adress)
         self.uppdatera()
@@ -1631,6 +1643,10 @@ class GarageVy(ctk.CTkFrame):
         self.uppdatera()
         #self._ej_kopplat("Flytta segment " + ("upp" if steg < 0 else "ner"), adress)
  
+    def justera_era(self, adress):
+        self.garage.justera_era(adress)
+        self.uppdatera()
+
     def fyll_pa_ammunition(self, adress, typ, specialtyp, storlek):
         """Fyller på 1 ammunition av vald specialtyp i segmentet."""
         try:

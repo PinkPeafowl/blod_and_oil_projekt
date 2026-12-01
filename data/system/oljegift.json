@@ -2,6 +2,6 @@
   "namn": "Oljegift",
   "otymplighet": 0,
   "kostnad": 140000,
-  "tyngd": null,
-  "forutsattning": "VAPEN"
+  "tyngd": "None",
+  "forutsattning": "VAPEN_BALKLEGE"
 }

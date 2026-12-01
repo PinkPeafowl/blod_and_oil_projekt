@@ -18,10 +18,9 @@ STORLEK_ENUM = {
     AmmunitionsTyp.DRONARE: DronareStorlek,
     AmmunitionsTyp.ROK:     None,
     AmmunitionsTyp.BRANSLE: None,
-    AmmunitionsTyp.LASER :  None
+    AmmunitionsTyp.LASER :  None,
+    AmmunitionsTyp.NARSTRID : None
 }
-
-
 
 def las_json(sokvag):
     return json.loads(Path(sokvag).read_text(encoding="utf-8"))
@@ -40,7 +39,11 @@ def skapa_vapen(mall):
     """Bygger ett NYTT Vapen-objekt från en mall (dict)."""
 
     typ = AmmunitionsTyp[mall["typ"]]
-    storlek = STORLEK_ENUM[typ][mall["storlek"]]
+    storlek_enum = STORLEK_ENUM[typ]
+    if storlek_enum is None:
+        storlek = None
+    else:
+        storlek = storlek_enum[mall["storlek"]]
     tyngd = BalklegeTyngd[mall["tyngd"]]
 
     return Vapen(

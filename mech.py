@@ -1,5 +1,6 @@
 from enum import Enum
 from foremal import *
+#from foremal_fabrik import *
 from chassikerna import Chassikarna
 from dataclasses import dataclass
 
@@ -29,6 +30,10 @@ class EnhetKlass(Enum):
     BALKLEGE = 1
     BEN = 3
     CHASSI = 4
+    VINSCH = 16
+    REPARATIONS_ENHET = 17
+    FALTFORTIFIKATIONS_UTRUSTNING = 18
+    
 
 class SegmentKlass(Enum):
     FRITT_BALKLEGE = 1
@@ -49,6 +54,10 @@ class SegmentKlass(Enum):
     LEDSERVO = 14
 
     BEN = 15
+    
+    STORSANDARE = 19
+
+
 
 class BenTyper(Enum):
     TVABENT = "Tvåbent"
@@ -99,6 +108,7 @@ class Inventarium:
         
         self.i_inventarium = 0
         self.belastad = Belastad.EJ_BELASTAD
+        self.tillatet = True
     
     def init_kolumner(self):
         mod = self.berformaga%5
@@ -125,6 +135,7 @@ class Inventarium:
         self.berformaga = ((3*sty)/10)//3 + 5
 
         self.init_kolumner()
+        self.calc_belastning
 
     def calc_belastning(self):
         temp = self.i_inventarium
@@ -136,15 +147,11 @@ class Inventarium:
                 break
                 
         svar = True if 0 <= self.i_inventarium and self.i_inventarium <= sum(self.kolumner[i] for i in self.kolumner.keys()) else False
-        return svar
+        self.tillatet = svar
 
-    def legg_till_i_inventarium(self, otymplighet):
+    def justera_inventarium(self, otymplighet):
         self.i_inventarium += otymplighet
-        return self.calc_belastning()
-
-    def ta_bort_ur_inventarium(self, otymplighet):
-        self.i_inventarium -= otymplighet
-        return self.calc_belastning()
+        self.calc_belastning()
 
 class Mech:
     def __init__(self, name):
@@ -180,7 +187,10 @@ class Mech:
         self.calc_koordination()
         self.calc_fa(self.inventarium.belastad)
         self.inventarium.uppdatera_berformaga(self.sty)
+        self.ar_mech_legitim()
 
+    def ar_mech_legitim(self):
+        self.legetim_mech = self.karna.kalibrerad and self.inventarium.tillatet
 
     def set_kern_egenskaper(self, x: int):
         self.karna.set_x(x)
@@ -191,6 +201,12 @@ class Mech:
         self.karna.justera(grundegenskap, justering)
         self.karna.ar_kalibrerad()
         self.uppdatera_fran_karna()
+
+
+    def justera_inventarium(self, otymplighet):
+        self.inventarium.justera_inventarium(otymplighet)
+        self.calc_fa(self.inventarium.belastad)
+        self.ar_mech_legitim()
 
 
     def legg_till_kern_chassi(self):
@@ -246,8 +262,7 @@ class Mech:
         if (vapen_balk.klassificering != SegmentKlass.FRITT_BALKLEGE or vapen_balk.tyngd != vapen.tyngd):
             return -1
 
-        self.legetim_mech = self.inventarium.legg_till_i_inventarium(vapen.otymplighet)
-        self.calc_fa(self.inventarium.belastad)
+        self.justera_inventarium(vapen.otymplighet)        
         
         vapen_balk.set_namn(vapen.namn)
         vapen_balk.set_foremal(vapen)
@@ -255,9 +270,7 @@ class Mech:
         vapen_balk.klassificering = SegmentKlass.VAPEN_BALKLEGE
         vapen_balk.add_roterbar(segment_adress.omrade)
 
-        if vapen.tyngd != BalklegeTyngd.LETT:
-            vapen_balk_enhet : Enhet = self.enhetslista.get_enhet(segment_adress)
-
+        if vapen.tyngd != BalklegeTyngd.LETT and vapen.storlek != None:
             self.legg_till_ammunitionsforvar(segment_adress)
             self.set_ammunitionsforvar(vapen, segment_adress)
             
@@ -275,7 +288,7 @@ class Mech:
             return -1
         namn = BALKLEGE_NAMN[segment.tyngd]
         vapen = segment.foremal
-        self.legetim_mech = self.inventarium.ta_bort_ur_inventarium(vapen.otymplighet)
+        self.justera_inventarium(-vapen.otymplighet)
 
         enhet : Enhet = self.enhetslista.get_enhet(segment_adress)
 
@@ -283,12 +296,12 @@ class Mech:
 
         for segment in segment.copy():
             if segment.foremal == vapen:
-                self.inventarium.ta_bort_ur_inventarium(segment.foremal.otymplighet)
+                self.inventarium.justera_inventarium(-segment.foremal.otymplighet)
                 enhet.segment.remove(segment)
 
             if segment.klassificering == SegmentKlass.AMMUNITIONSFORVAR:
                 if segment.foremal.associerat_vapen == vapen:
-                    self.inventarium.ta_bort_ur_inventarium(segment.foremal.otymplighet)
+                    self.inventarium.justera_inventarium(-segment.foremal.otymplighet)
                     enhet.segment.remove(segment)
 
         segment_fritt = Segment(namn, SegmentKlass.FRITT_BALKLEGE, tyngd)
@@ -305,34 +318,38 @@ class Mech:
         if system_balk.klassificering != system.forutsattning:
             return -1
         
-        self.legetim_mech = self.inventarium.legg_till_i_inventarium(system.otymplighet)
-        self.calc_fa(self.inventarium.belastad)
+        self.justera_inventarium(system.otymplighet)
 
         if system.tyngd == None:
             system_balk.add_system(system)
             
         else:
             system_balk.set_namn(system.namn)
+            system_balk.set_foremal(system)
             system_balk.add_system(system)
             system_balk.klassificering = SegmentKlass.SYSTEM_BALKLEGE
             system_balk.add_roterbar(segment_adress.omrade)
 
     def koppla_bort_system_fran_segment(self, system_index, segment_adress):
         segment : Segment = self.enhetslista.get_segment(segment_adress)
-        if segment.klassificering != SegmentKlass.SYSTEM_BALKLEGE:
-            return -1
-        system = segment.foremal
-        self.legetim_mech = self.inventarium.ta_bort_ur_inventarium(segment.otymplighet)
-
-        segment.ta_bort_system(system_index)
-               
-    def koppla_pansar_till_enhet(self, pansar : Pansar, segment_adress):
+        
+        system = segment.ta_bort_system(system_index)
+        
+        if system == segment.foremal:
+            namn = BALKLEGE_NAMN[segment.tyngd]
+            tyngd = segment.tyngd
+            self.ta_bort_enskillt_segment(segment_adress)
+            segment_fritt = Segment(namn, SegmentKlass.FRITT_BALKLEGE, tyngd)
+            self.enhetslista.legg_till_segment(segment_fritt, segment_adress)
+        
+    def koppla_pansar_till_enhet(self, ny_pansar : Pansar, segment_adress):
         enhet : Enhet = self.enhetslista.get_enhet(segment_adress)
-        enhet.set_pansar(pansar)
+        gammal_pansar = enhet.pansar
+        enhet.set_pansar(ny_pansar)
         enhet.legg_pa_pansar()
-        p = enhet.pansar
-        self.legetim_mech = self.inventarium.legg_till_i_inventarium(pansar.otymplighet)
-        self.calc_fa(self.inventarium.belastad)
+        self.justera_inventarium(ny_pansar.otymplighet - gammal_pansar.otymplighet)
+
+        return gammal_pansar
 
     def flytta_segment(self, position, segment_adress):
         flytta_seg = self.enhetslista.pop_segment(segment_adress)
@@ -354,7 +371,7 @@ class Mech:
         pansar = enhet.pansar
         if pansar == None:
             return -1
-        self.legetim_mech = self.inventarium.ta_bort_ur_inventarium(pansar.otymplighet)
+        self.justera_inventarium(-pansar.otymplighet)
 
         enhet.set_pansar(None)
         enhet.legg_pa_pansar()
@@ -399,8 +416,7 @@ class Mech:
         ammo_forvar_segment = Segment(f"Ammunitionsförvar [blank]", SegmentKlass.AMMUNITIONSFORVAR)
         ammo_forvar = Ammunitionsforvar(f"Ammunitionsförvar", 5, 0, None)
         ammo_forvar_segment.set_foremal(ammo_forvar)
-        self.inventarium.legg_till_i_inventarium(ammo_forvar.otymplighet)
-        self.calc_fa(self.inventarium.belastad)
+        self.justera_inventarium(ammo_forvar.otymplighet)
         self.enhetslista.legg_till_segment(ammo_forvar_segment, segment_adress)
 
     def legg_till_ammunition(self, antal, ammo, segment_adress):
@@ -435,10 +451,16 @@ class Mech:
 
     def ta_bort_enskillt_segment(self, segment_adress):
         segment = self.enhetslista.get_segment(segment_adress)
+        enhet : Enhet = self.enhetslista.get_enhet(segment_adress)
         if (segment.foremal != None):
-            self.legetim_mech = self.inventarium.ta_bort_ur_inventarium(segment.foremal.otymplighet)
+            self.justera_inventarium(-segment.foremal.otymplighet)
 
         self.enhetslista.ta_bort_enskillt_segment(segment_adress)
+        if enhet.segment == []:
+            self.enhetslista.ta_bort_enskilld_enhet(segment_adress)
+            return False
+        else:
+            return True
 
 
     def legg_till_manipulator(self, manipulator_tyngd, segment_adress):
@@ -464,7 +486,8 @@ class Mech:
             return -1
 
         ledservo = Segment("ledservo", SegmentKlass.LEDSERVO, balklege_tyngd)
-        ledservo.add_roterbar([segment_adress.omrade, roterbart_omrade])
+        ledservo.add_roterbar(segment_adress.omrade)
+        ledservo.add_roterbar(roterbart_omrade)
         self.enhetslista.legg_till_segment(ledservo, segment_adress)
         self.enhetslista.get_enhet(segment_adress).add_roterbar(segment_adress.omrade)
         self.enhetslista.get_enhet(segment_adress).add_roterbar(roterbart_omrade)
@@ -550,10 +573,15 @@ class EnhetsLista:
                 for segment in enhet.segment:
                     yield omrade, enhet, segment
 
+
+
     def ta_bort_enheter(self, villkor):
         for omrade in self.omraden:
             self.omraden[omrade] = [k for k in self.omraden[omrade] if not villkor(k)]
     
+    def ta_bort_enskilld_enhet(self, segment_adress):
+        self.omraden[segment_adress.omrade].pop(segment_adress.enhet_index)
+
     def ta_bort_enskillt_segment(self, segment_adress):
         self.omraden[segment_adress.omrade][segment_adress.enhet_index].segment.pop(segment_adress.segment_index)
 
@@ -562,7 +590,7 @@ class Enhet:
     def __init__(self, namn, segment, klassificering, tyngd = None):
         self.namn = namn
         self.segment = segment
-        self.pansar = None
+        self.pansar = Pansar("rha 5 mm", 0, 0, 0, 0)
         self.kamouflage = None
         self.klassificering = klassificering
         self.tyngd = tyngd
@@ -609,7 +637,7 @@ class Segment:
         self.namn = namn
         self.rvk = 0
         self.rve = 0
-        self.era = None
+        self.era = False
         self.foremal = None
         self.klassificering = klassificering
         self.tyngd = tyngd
@@ -642,8 +670,8 @@ class Segment:
             return True
 
     def add_system(self, system):
-        self.system.append(system)
+        self.system.insert(0, system)
     
     def ta_bort_system(self, index):
-        self.system.pop(index)
+        return self.system.pop(index)
     

@@ -59,11 +59,8 @@ class Garage:
             ForvarTyp.PANSAR : [],
         }
 
-    def oka_pengar(self, pengar):
+    def justera_pengar(self, pengar):
         self.pengar += pengar
-
-    def senk_pengar(self, pengar):
-        self.pengar -= pengar
 
     def kalibrera_kern_egenskap(self, grundegenskap, ny_justering):
         karna = self.aktiv_mech.karna
@@ -78,11 +75,7 @@ class Garage:
         )
 
         self.aktiv_mech.kalibrera_kern_egenskap(grundegenskap, ny_justering)
-
-        if kostnadsskillnad > 0:
-            self.senk_pengar(kostnadsskillnad * 1000)
-        elif kostnadsskillnad < 0:
-            self.oka_pengar(-kostnadsskillnad * 1000)
+        self.justera_pengar(-kostnadsskillnad * 1000)
 
         return kostnadsskillnad
 
@@ -91,19 +84,17 @@ class Garage:
         kern_varde += justera
         
         self.aktiv_mech.set_kern_egenskaper(kern_varde)
-        if justera > 0:
-            self.senk_pengar(justera*KERN_VERDE)
-        else:
-            self.oka_pengar(-justera*KERN_VERDE)
-       
+        self.justera_pengar(-justera*KERN_VERDE)
+        
+        
     def kop_system(self, system_id):
         system : System = skapa_system_fran_id(system_id)
-        self.senk_pengar(system.kostnad)
+        self.justera_pengar(-system.kostnad)
         self.forvar[ForvarTyp.SYSTEM].append(system)
 
     def kop_vapen(self, vapen_id):
         vapen : Vapen = skapa_vapen_fran_id(vapen_id)
-        self.senk_pengar(vapen.kostnad)
+        self.justera_pengar(-vapen.kostnad)
         self.forvar[ForvarTyp.VAPEN].append(vapen)
 
     def tillganglig_ammunition(self, segment_adress):
@@ -112,49 +103,54 @@ class Garage:
             return -1
         
         vapen = seg.foremal.associerat_vapen
+        max_forvar = seg.foremal.associerat_vapen.ammunitionsforvar_max
+        nuvarande_forvar = sum(v for v in seg.foremal.ammo_dict.values())
+        full = nuvarande_forvar >= max_forvar
+        # Fixa full
         return (tillgangliga_specialtyper(vapen.typ, vapen.storlek), vapen.typ, vapen.storlek)
 
     def legg_till_kamouflage(self, typ, segment_adress):
         enhet : Enhet = self.aktiv_mech.get_enhet(segment_adress)
         enhet.set_kamouflage(typ)
-        self.senk_pengar(KAMOUFLAGE_KOSTNAD[typ])
+        self.justera_pengar(-KAMOUFLAGE_KOSTNAD[typ])
 
     def ta_bort_kamouflage(self):
         enhet : Enhet = self.aktiv_mech.get_enhet(segment_adress)
         enhet.set_kamouflage(None)
-        self.oka_pengar(KAMOUFLAGE_KOSTNAD[enhet.kamouflage])
+        self.justera_pengar(KAMOUFLAGE_KOSTNAD[enhet.kamouflage])
 
     def legg_till_ammunitionsforvar(self, segment_adress):
         self.aktiv_mech.legg_till_ammunitionsforvar(segment_adress)
 
     def fyll_pa_ammunition(self, antal, typ, specialtyp, storlek, segment_adress):
+        ammo_dict = self.aktiv_mech.enhetslista.get_segment(segment_adress).foremal.ammo_dict
+        for ammo, _ in ammo_dict.items():
+            if ammo.typ == typ and ammo.specialtyp == specialtyp and ammo.storlek == storlek:
+                ammo_dict[ammo] += antal
+                self.justera_pengar(ammo.kostnad * antal)
+                return
+        
         ammo = skapa_ammunition(typ, specialtyp, storlek)
         self.aktiv_mech.legg_till_ammunition(antal, ammo, segment_adress)
+        self.justera_pengar(ammo.kostnad * antal)
 
     def kop_pansar(self, typ, tjocklek):
         pansar = skapa_pansar(typ, tjocklek)
         self.forvar[ForvarTyp.PANSAR].append(pansar)
-        self.senk_pengar(pansar.kostnad)
+        self.justera_pengar(-pansar.kostnad)
 
-    def placera_era(self, segment_adress):
+    def justera_era(self, segment_adress):
         segment = self.aktiv_mech.enhetslista.get_segment(segment_adress)
-        if segment.era == FALSE:
-            segment.era = TRUE
-            self.senk_pengar(8500)
+        if segment.era == False:
+            segment.era = True
+            self.justera_pengar(-8500)
         else:
-            return -1
-
-    def ta_bort_era(self, segment_adress):
-        segment = self.aktiv_mech.enhetslista.get_segment(segment_adress)
-        if segment.era == True:
             segment.era = False
-            self.oka_pengar(8500)
-        else:
-            return -1
+            self.justera_pengar(8500)
 
     def selj_fran_garage(self, typ, index):
         foremal : Foremal = self.forvar[typ].pop(index)
-        self.oka_pengar(foremal.kostnad)
+        self.justera_pengar(foremal.kostnad)
 
     def koppla_foremal(self, typ, index, segment_adress):
         if segment_adress == -1:
@@ -179,7 +175,9 @@ class Garage:
             self.aktiv_mech.koppla_system_till_balklege(foremal, segment_adress)
 
         elif typ == ForvarTyp.PANSAR:
-            self.aktiv_mech.koppla_pansar_till_enhet(foremal, segment_adress)
+            ersatt_pansar = self.aktiv_mech.koppla_pansar_till_enhet(foremal, segment_adress)
+            self.forvar[ForvarTyp.PANSAR].append(ersatt_pansar)
+
 
         else:
             return -1
@@ -187,20 +185,18 @@ class Garage:
     def velj_ben(self, bentyp):
         self.aktiv_mech.legg_till_ben(bentyp)
 
-    def koppla_bort_fran_segment(self, system_index, segment_adress):
+    def koppla_bort_vapen(self, segment_adress):
         segment : Segment = self.aktiv_mech.enhetslista.get_segment(segment_adress)
         foremal = segment.foremal
-        if segment.klassificering == SegmentKlass.VAPEN_BALKLEGE:
-            self.aktiv_mech.koppla_bort_vapen_fran_balklege(segment_adress)
-            self.forvar[ForvarTyp.VAPEN].append(foremal)
-        
-        elif segment.klassificering == SegmentKlass.SYSTEM_BALKLEGE:
-            self.aktiv_mech.koppla_bort_system_fran_segment(system_index, segment_adress)
-            self.forvar[ForvarTyp.SYSTEM].append(foremal)
-            
-        else:
-            return -1
+        self.aktiv_mech.koppla_bort_vapen_fran_balklege(segment_adress)
+        self.forvar[ForvarTyp.VAPEN].append(foremal)
+    
 
+    def koppla_bort_system(self, system_index, segment_adress):
+        segment : Segment = self.aktiv_mech.enhetslista.get_segment(segment_adress)
+        foremal = segment.system[system_index]
+        self.aktiv_mech.koppla_bort_system_fran_segment(system_index, segment_adress)
+        self.forvar[ForvarTyp.SYSTEM].append(foremal)
 
     def koppla_bort_fran_enhet(self, segment_adress):
         enhet : Enhet = self.aktiv_mech.koppla_bort_pansar_fran_enhet(segment_adress)
@@ -210,24 +206,45 @@ class Garage:
 
     def ta_bort_segment(self, segment_adress):
         seg : Segment = self.aktiv_mech.enhetslista.get_segment(segment_adress)
-        if seg.klassificering == SegmentKlass.VAPEN_BALKLEGE or seg.klassificering ==  SegmentKlass.SYSTEM_BALKLEGE:
-            self.koppla_bort_fran_segment(0, segment_adress)
+        ta_ej_bort = (SegmentKlass.BEN, SegmentKlass.MOTOR, SegmentKlass.SENSORER, SegmentKlass.DATA_KERNA, SegmentKlass.COCKPIT,
+                        SegmentKlass.BRENSLESYSTEM, SegmentKlass.KYLSYSTEM)
 
+        if seg.klassificering in ta_ej_bort:
+            return -1
+
+        enume = len(seg.system)
+        for i in range(enume):
+            self.koppla_bort_system(0, segment_adress)
+
+        
+        if seg.klassificering == SegmentKlass.VAPEN_BALKLEGE:
+            self.koppla_bort_vapen(segment_adress)
+        
+        kostnad_matris = {
+            SegmentKlass.FRITT_BALKLEGE : BALKLEGE_KOSTNAD,
+            SegmentKlass.VAPEN_BALKLEGE : BALKLEGE_KOSTNAD,
+            SegmentKlass.SYSTEM_BALKLEGE : BALKLEGE_KOSTNAD,
+            SegmentKlass.AMMUNITIONSFORVAR : BALKLEGE_KOSTNAD,
+            SegmentKlass.MANIPULATOR : MANIPULATOR_KOSTNAD,
+            SegmentKlass.LEDSERVO : LEDSERVO_KOSTNAD
+        }
+        self.justera_pengar(kostnad_matris[seg.klassificering][seg.tyngd])
+        print(segment_adress)
         self.aktiv_mech.ta_bort_enskillt_segment(segment_adress)
 
     def kop_balklege(self, balklege_tyngd, segment_adress):
         self.aktiv_mech.legg_till_balklege(balklege_tyngd, segment_adress)
-        self.senk_pengar(BALKLEGE_KOSTNAD[balklege_tyngd])
+        self.justera_pengar(-BALKLEGE_KOSTNAD[balklege_tyngd])
 
 
     def kop_manipulator(self, manipulator_tyngd, segment_adress):
         self.aktiv_mech.legg_till_manipulator(manipulator_tyngd, segment_adress)
-        self.senk_pengar(MANIPULATOR_KOSTNAD[manipulator_tyngd])
+        self.justera_pengar(-MANIPULATOR_KOSTNAD[manipulator_tyngd])
 
 
     def kop_ledservo(self, balklege_tyngd, roterbart_omrade, segment_adress):
         self.aktiv_mech.legg_till_ledservo(balklege_tyngd, roterbart_omrade, segment_adress)
-        self.senk_pengar(LEDSERVO_KOSTNAD[balklege_tyngd])
+        self.justera_pengar(-LEDSERVO_KOSTNAD[balklege_tyngd])
 
     def kop_arm(self, balklege_tyngd, roterbart_omrade, segment_adress):
         self.kop_balklege(balklege_tyngd, segment_adress)
@@ -245,7 +262,4 @@ class Garage:
             enh : Enhet = self.aktiv_mech.enhetslista.get_enhet(segment_adress)
             enh.add_roterbar(roterbart_omrade)
         
-        if seg.add_roterbar(roterbart_omrade):
-            self.senk_pengar(ROTATIONS_KOSTNAD[tyngd])
-        else:
-            self.oka_pengar(ROTATIONS_KOSTNAD[tyngd])
+        self.justera_pengar(-ROTATIONS_KOSTNAD[tyngd]) if seg.add_roterbar(roterbart_omrade) else self.justera_pengar(ROTATIONS_KOSTNAD[tyngd])

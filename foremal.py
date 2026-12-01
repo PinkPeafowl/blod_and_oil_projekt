@@ -10,6 +10,7 @@ class AmmunitionsTyp(Enum):
     ROK = "rök"
     LASER = "laser"
     BRANSLE = "bränsle"
+    NARSTRID = "närstrid"
 
 class KaliberStorlek(Enum):
     KALIBER_105 = "105mm"
@@ -112,9 +113,12 @@ class Ammunitionsforvar(Foremal):
 
 
 class Ammunition(Foremal):
-     def __init__(self, namn, otymplighet, kostnad):
+     def __init__(self, namn, otymplighet, kostnad, 
+                typ, specialtyp, storlek):
         super().__init__(namn, otymplighet, kostnad)
-
+        self.typ = typ
+        self.specialtyp = specialtyp
+        self.storlek = storlek
 
 class Pansar(Foremal):
     def __init__(self, namn, otymplighet, kostnad, 

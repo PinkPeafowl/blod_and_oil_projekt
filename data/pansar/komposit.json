@@ -12,13 +12,5 @@
     "250" : {"namn": "komposit 250 mm",   "rvk": 52,	    "rve": 62,    "kostnad": 1350000,    "otymplighet": 54},
     "300" : {"namn": "komposit 300 mm",   "rvk": 62,	    "rve": 74,    "kostnad": 1725000,    "otymplighet": 69},
     "350" : {"namn": "komposit 350 mm",   "rvk": 72,	    "rve": 86,    "kostnad": 2100000,    "otymplighet": 85},
-    "400" : {"namn": "komposit 400 mm",   "rvk": 82,	    "rve": 98,    "kostnad": 2500000,    "otymplighet": 101},
-    "450" : {"namn": "komposit 450 mm",   "rvk": 92,	    "rve": 110,   "kostnad": 2930000,    "otymplighet": 118},
-    "500" : {"namn": "komposit 500 mm",   "rvk": 102,	    "rve": 122,   "kostnad": 3350000,    "otymplighet": 135},
-    "550" : {"namn": "komposit 550 mm",   "rvk": 112,	    "rve": 134,   "kostnad": 3800000,    "otymplighet": 153},
-    "600" : {"namn": "komposit 600 mm",   "rvk": 122,	    "rve": 146,   "kostnad": 4275000,    "otymplighet": 172},
-    "650" : {"namn": "komposit 650 mm",   "rvk": 132,	    "rve": 158,   "kostnad": 4750000,    "otymplighet": 191},
-    "700" : {"namn": "komposit 700 mm",   "rvk": 142,	    "rve": 170,   "kostnad": 5225000,    "otymplighet": 210},
-    "750" : {"namn": "komposit 750 mm",   "rvk": 152,	    "rve": 182,   "kostnad": 5700000,    "otymplighet": 230},
-    "800" : {"namn": "komposit 800 mm",   "rvk": 162,	    "rve": 194,   "kostnad": 6250000,    "otymplighet": 250}
+    "400" : {"namn": "komposit 400 mm",   "rvk": 82,	    "rve": 98,    "kostnad": 2500000,    "otymplighet": 101}
 }

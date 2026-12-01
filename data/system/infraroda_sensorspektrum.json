@@ -2,6 +2,6 @@
   "namn": "Infraröda sensorspektrum",
   "otymplighet": 0,
   "kostnad": 250000,
-  "tyngd": null,
+  "tyngd": "None",
   "forutsattning": "SENSORER"
 }

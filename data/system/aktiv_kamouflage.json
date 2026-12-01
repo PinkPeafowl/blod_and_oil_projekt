@@ -1,8 +1,0 @@
-{
-  "namn": "Aktiv kamouflage",
-  "otymplighet": 0,
-  "kostnad": 190000,
-  "tyngd": null,
-  "forutsattning": "PANSAR_ENHET",
-  "kostnadsmodell": "PER_ENHET"
-}

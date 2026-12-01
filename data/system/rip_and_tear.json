@@ -2,7 +2,7 @@
   "namn": "Rip and tear",
   "otymplighet": 0,
   "kostnad": 50000,
-  "tyngd": null,
+  "tyngd": "None",
   "forutsattning": "MANIPULATOR",
   "kostnadsmodell": "PLUS_MANIPULATOR"
 }

@@ -2,6 +2,6 @@
   "namn": "Signalanalys (SIGINT) och Triangulering",
   "otymplighet": 0,
   "kostnad": 180000,
-  "tyngd": null,
-  "forutsattning": "DATAKARNA"
+  "tyngd": "None",
+  "forutsattning": "DATA_KERNA"
 }

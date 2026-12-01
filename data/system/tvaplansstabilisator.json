@@ -2,10 +2,6 @@
   "namn": "Tvåplansstabilisator",
   "otymplighet": 0,
   "kostnad": 285000,
-  "tyngd": null,
-  "forutsattning": [
-    "VAPEN",
-    "ROTATIONSPUNKT",
-    "DATAKARNA"
-  ]
+  "tyngd": "None",
+  "forutsattning": "VAPEN_BALKLEGE"
 }

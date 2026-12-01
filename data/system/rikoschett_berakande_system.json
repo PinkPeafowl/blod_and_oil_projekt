@@ -2,6 +2,6 @@
   "namn": "Rikoschett beräknande system",
   "otymplighet": 0,
   "kostnad": 425000,
-  "tyngd": null,
-  "forutsattning": "VAPEN"
+  "tyngd": "None",
+  "forutsattning": "VAPEN_BALKLEGE"
 }

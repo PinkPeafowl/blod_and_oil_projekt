@@ -1,4 +1,5 @@
 {
+    "5":    {"namn": "rha 5 mm",     "rvk": 0,	"rve": 0,  "kostnad": 0,          "otymplighet": 0},
     "10":   {"namn": "rha 10 mm",    "rvk": 4,	"rve": 2,  "kostnad": 8000,       "otymplighet": 0},
     "20":   {"namn": "rha 20 mm",    "rvk": 7,	"rve": 3,  "kostnad": 20000,      "otymplighet": 1},
     "40":   {"namn": "rha 40 mm",    "rvk": 9,	"rve": 4,  "kostnad": 49000,      "otymplighet": 5},

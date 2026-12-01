@@ -2,6 +2,6 @@
   "namn": "Terränggående klor",
   "otymplighet": 0,
   "kostnad": 100000,
-  "tyngd": null,
+  "tyngd": "None",
   "forutsattning": "BEN"
 }

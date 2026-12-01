@@ -2,6 +2,6 @@
   "namn": "ECCM – Frekvenshoppning",
   "otymplighet": 0,
   "kostnad": 22000,
-  "tyngd": null,
-  "forutsattning": "DATAKARNA"
+  "tyngd": "None",
+  "forutsattning": "DATA_KERNA"
 }
