@@ -132,14 +132,14 @@ class Garage:
         for ammo, _ in ammo_dict.items():
             if ammo.typ == typ and ammo.specialtyp == specialtyp and ammo.storlek == storlek:
                 ammo_dict[ammo] += antal
-                self.justera_pengar(ammo.kostnad * antal)
+                self.justera_pengar(-(ammo.kostnad * antal))
                 if ammo_dict[ammo] == 0:
                     del ammo_dict[ammo]
                 return
         
         ammo = skapa_ammunition(typ, specialtyp, storlek)
         self.aktiv_mech.legg_till_ammunition(antal, ammo, segment_adress)
-        self.justera_pengar(ammo.kostnad * antal)
+        self.justera_pengar(-(ammo.kostnad * antal))
 
     def kop_pansar(self, typ, tjocklek):
         pansar = skapa_pansar(typ, tjocklek)
@@ -231,11 +231,11 @@ class Garage:
             SegmentKlass.FRITT_BALKLEGE : BALKLEGE_KOSTNAD,
             SegmentKlass.VAPEN_BALKLEGE : BALKLEGE_KOSTNAD,
             SegmentKlass.SYSTEM_BALKLEGE : BALKLEGE_KOSTNAD,
-            SegmentKlass.AMMUNITIONSFORVAR : BALKLEGE_KOSTNAD,
             SegmentKlass.MANIPULATOR : MANIPULATOR_KOSTNAD,
             SegmentKlass.LEDSERVO : LEDSERVO_KOSTNAD
         }
-        if seg.klassificering in kostnad_matris:
+        #print(seg.klassificering, kostnad_matris.keys())
+        if seg.klassificering in kostnad_matris.keys():
             self.justera_pengar(kostnad_matris[seg.klassificering][seg.tyngd])
         self.aktiv_mech.ta_bort_enskillt_segment(segment_adress)
 

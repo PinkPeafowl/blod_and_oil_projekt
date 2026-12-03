@@ -32,10 +32,12 @@ if __name__ == "__main__":
 # kolla alla system
 # Stresstesta, vi har varit väldigt generösa
 
+# Ändra så strukturen på enhetslistan är samma som i boken, sedan gör så man kan trycka på enheten för att koppla system (som är enhetskopplade) och pansar
+
+
 # TODO:
 # BUGGAR:
 
-# Alla pengar och otympligheter
 # Koppla_bort är skummt, att koppla bort ett vapen måste ta bort alla dess system först
 # Att ta bort ett segment måste ta bort alla system och alla vapen
 # Medium/tunga vapen kan inte tas bort direkt utan måste kopplas bort sedan tas bort manuellt då adressen förändras då man lägger till ammoförvar och autoloader

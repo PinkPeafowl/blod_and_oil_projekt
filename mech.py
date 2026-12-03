@@ -93,7 +93,8 @@ BELASTNING_MALUS = {
 
 class FA:
     def __init__(self, pigg, belastning):
-        self.pigg = pigg + BELASTNING_MALUS[belastning]
+        print(f"FA init: pigg={pigg}, belastning={belastning}")
+        self.pigg = max(1, pigg + BELASTNING_MALUS[belastning])
         self.toppskick = int(self.pigg + self.pigg/3)
         self.utvilad = int((2*self.pigg)/3)
         self.trott = -1
@@ -141,9 +142,8 @@ class Inventarium:
         temp = self.i_inventarium
         for var, kol in self.kolumner.items():
             if  temp >= kol:
-                continue
-            else:
                 self.belastad = var
+            else:
                 break
                 
         svar = True if 0 <= self.i_inventarium and self.i_inventarium <= sum(self.kolumner[i] for i in self.kolumner.keys()) else False
@@ -200,9 +200,9 @@ class Mech:
 
 
     def calc_verklig(self):
-        self.lengd = f"{4E-2 * self.sto + 0.4} meter"
-        self.vikt = f"{0.4 * self.sto + 3.5} ton"
-        self.hastighet = f"{(100/3) * self.forflyttning} km/h"
+        self.lengd = f"{round(4E-2 * self.sto + 0.4, 2)} meter"
+        self.vikt = f"{round(0.4 * self.sto + 3.5, 2)} ton"
+        self.hastighet = f"{round((100/3) * self.forflyttning, 2)} km/h"
 
     def kalibrera_kern_egenskap(self, grundegenskap: str, justering: int):
         self.karna.justera(grundegenskap, justering)
